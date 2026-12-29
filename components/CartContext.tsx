@@ -1,18 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import Navbar from "./Navbar";
-import Hero from "./Hero";
-import CartDrawer, { type CartItems } from "./CartDrawer";
-import { ContactSection, Footer, MenuSection, ShopSection, useReveal } from "./Sections";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { flyToCart } from "./flyToCart";
 
+export type CartItems = Record<string, number>;
+
+interface CartContextValue {
+  cart: CartItems;
+  cartCount: number;
+  cartOpen: boolean;
+  setCartOpen: (open: boolean) => void;
+  addWithFlight: (id: string, sourceImg: HTMLImageElement | null, bare?: boolean) => void;
+  setQty: (id: string, qty: number) => void;
+}
+
+const CartContext = createContext<CartContextValue | null>(null);
 const STORAGE_KEY = "bruma-cart-v2";
 
-export default function HomeClient() {
+export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItems>({});
   const [cartOpen, setCartOpen] = useState(false);
-  useReveal();
 
   useEffect(() => {
     try {
@@ -42,7 +49,6 @@ export default function HomeClient() {
     [updateCart]
   );
 
-  // Add with fly-to-cart animation; item + badge land when flight ends.
   const addWithFlight = useCallback(
     (id: string, sourceImg: HTMLImageElement | null, bare = false) =>
       flyToCart(sourceImg, () => addToCart(id), { bare }),
@@ -63,16 +69,14 @@ export default function HomeClient() {
   const cartCount = Object.values(cart).reduce((sum, n) => sum + n, 0);
 
   return (
-    <>
-      <Navbar cartCount={cartCount} onCartOpen={() => setCartOpen(true)} />
-      <main id="top">
-        <Hero onOrder={(productId, img) => addWithFlight(productId, img, true)} />
-        <MenuSection />
-        <ShopSection onAdd={(id, img) => addWithFlight(id, img)} />
-        <ContactSection />
-      </main>
-      <Footer />
-      <CartDrawer open={cartOpen} items={cart} onClose={() => setCartOpen(false)} onSetQty={setQty} />
-    </>
+    <CartContext.Provider value={{ cart, cartCount, cartOpen, setCartOpen, addWithFlight, setQty }}>
+      {children}
+    </CartContext.Provider>
   );
+}
+
+export function useCart(): CartContextValue {
+  const ctx = useContext(CartContext);
+  if (!ctx) throw new Error("useCart must be used inside CartProvider");
+  return ctx;
 }

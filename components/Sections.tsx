@@ -1,43 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useRef, useState } from "react";
+import Link from "next/link";
+import { useCart } from "./CartContext";
 import { formatPrice, menuPanels, products, type ProductCategory } from "@/data/drinks";
 
-export function useReveal() {
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
-    const ctx = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>(".reveal").forEach((el) => {
-        gsap.fromTo(
-          el,
-          { opacity: 0, y: 36 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.9,
-            ease: "power3.out",
-            scrollTrigger: { trigger: el, start: "top 88%" },
-          }
-        );
-      });
-    });
-    return () => ctx.revert();
-  }, []);
-}
-
-export function MenuSection() {
+export function MenuSection({ heading = true }: { heading?: boolean }) {
   return (
     <section id="menu" className="section">
       <div className="container">
-        <div className="section-head reveal">
-          <p className="eyebrow">The Menu</p>
-          <h2 className="section-title">Four ways to <em>stay cold.</em></h2>
-          <p className="section-sub">Every glass is built to order over clear ice. Prices in USD, demo menu.</p>
-        </div>
+        {heading && (
+          <div className="section-head reveal">
+            <p className="eyebrow">The Menu</p>
+            <h2 className="section-title">Four ways to <em>stay cold.</em></h2>
+            <p className="section-sub">Every glass is built to order over clear ice. Prices in USD, demo menu.</p>
+          </div>
+        )}
         <div className="menu-grid">
           {menuPanels.map((panel) => (
             <article className="menu-panel reveal" key={panel.title}>
@@ -63,12 +41,17 @@ export function MenuSection() {
             </article>
           ))}
         </div>
+        <div className="menu-note reveal">
+          <p><strong>Make it yours:</strong> sweetness — none, half or regular · milk — dairy, oat or almond · extra shot or extra matcha on any glass. Every drink is built to order, so tell us at the counter.</p>
+          <Link href="/shop" className="text-link">Prefer it bottled? Visit the shop →</Link>
+        </div>
       </div>
     </section>
   );
 }
 
-export function ShopSection({ onAdd }: { onAdd: (id: string, sourceImg: HTMLImageElement | null) => void }) {
+export function ShopSection({ heading = true }: { heading?: boolean }) {
+  const { addWithFlight } = useCart();
   const [filter, setFilter] = useState<"all" | ProductCategory>("all");
   const [addedId, setAddedId] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -77,7 +60,7 @@ export function ShopSection({ onAdd }: { onAdd: (id: string, sourceImg: HTMLImag
   const handleAdd = (id: string, e: React.MouseEvent<HTMLButtonElement>) => {
     const card = e.currentTarget.closest(".product-card");
     const img = card?.querySelector<HTMLImageElement>(".product-photo img") ?? null;
-    onAdd(id, img);
+    addWithFlight(id, img);
     setAddedId(id);
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setAddedId(null), 1400);
@@ -86,10 +69,18 @@ export function ShopSection({ onAdd }: { onAdd: (id: string, sourceImg: HTMLImag
   return (
     <section id="shop" className="section">
       <div className="container">
-        <div className="section-head reveal">
-          <p className="eyebrow">The Shop</p>
-          <h2 className="section-title">Take the cold<br /><em>home with you.</em></h2>
-          <p className="section-sub">Bottled this morning, plus the pantry behind the bar. Demo shop — the cart works, checkout does not.</p>
+        {heading && (
+          <div className="section-head reveal">
+            <p className="eyebrow">The Shop</p>
+            <h2 className="section-title">Take the cold<br /><em>home with you.</em></h2>
+            <p className="section-sub">Bottled this morning, plus the pantry behind the bar. Demo shop — the cart works, checkout does not.</p>
+          </div>
+        )}
+        <div className="perks-row reveal">
+          <div className="perk"><strong>Bottled this morning</strong><span>Small batches, dated by hand</span></div>
+          <div className="perk"><strong>Counter pickup</strong><span>Order ahead, skip the queue</span></div>
+          <div className="perk"><strong>48-hour freshness</strong><span>Keep refrigerated, shake gently</span></div>
+          <div className="perk"><strong>Pantry staples</strong><span>The same beans, leaf & lemon we pour</span></div>
         </div>
         <div className="chips reveal" role="tablist" aria-label="Filter products">
           {([["all", "All"], ["drinks", "Bottled Drinks"], ["pantry", "Pantry"]] as const).map(([value, label]) => (
@@ -198,17 +189,5 @@ export function ContactSection() {
         </div>
       </div>
     </section>
-  );
-}
-
-export function Footer() {
-  return (
-    <footer className="footer">
-      <div className="container footer-inner">
-        <a href="#top" className="wordmark">BRUMA<span>.</span></a>
-        <p>Original demo concept. Photography AI-generated for this demo. Not a real shop.</p>
-        <p>Next.js + GSAP</p>
-      </div>
-    </footer>
   );
 }
