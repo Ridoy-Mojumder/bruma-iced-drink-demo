@@ -8,6 +8,9 @@ export interface Drink {
   thumbImage: string;
   ingredientImages: string[];
   imageAlt: string;
+  // Hero background tint derived from the drink colour in the glass
+  // (sampled from the hero photo, darkened to keep cream text readable).
+  colors: { bg: string; disc: string; marquee: string; accent: string };
 }
 
 const pieces = (slug: string, count: number): string[] =>
@@ -25,6 +28,7 @@ export const drinks: Drink[] = [
     thumbImage: "/images/v2/thumb-latte.jpg",
     ingredientImages: pieces("latte", 5),
     imageAlt: "Tall glass of iced latte with layered milk and espresso on a dark background",
+    colors: { bg: "#382416", disc: "#4a301c", marquee: "#46301d", accent: "#d9a05b" },
   },
   {
     id: "iced-chocolate",
@@ -37,6 +41,7 @@ export const drinks: Drink[] = [
     thumbImage: "/images/v2/thumb-chocolate.jpg",
     ingredientImages: pieces("chocolate", 5),
     imageAlt: "Tall glass of iced chocolate with whipped cream on a dark background",
+    colors: { bg: "#221109", disc: "#301a10", marquee: "#2f1a10", accent: "#c47a52" },
   },
   {
     id: "iced-matcha",
@@ -49,6 +54,7 @@ export const drinks: Drink[] = [
     thumbImage: "/images/v2/thumb-matcha.jpg",
     ingredientImages: pieces("matcha", 3),
     imageAlt: "Tall glass of iced matcha layered over milk on a dark background",
+    colors: { bg: "#1e2b11", disc: "#2b3d1a", marquee: "#2a3a19", accent: "#a8c65e" },
   },
   {
     id: "iced-lemon-tea",
@@ -61,6 +67,7 @@ export const drinks: Drink[] = [
     thumbImage: "/images/v2/thumb-lemon.jpg",
     ingredientImages: pieces("lemon", 3),
     imageAlt: "Tall glass of amber iced lemon tea with a lemon slice on a dark background",
+    colors: { bg: "#3b2708", disc: "#4f360d", marquee: "#4a340d", accent: "#e8b13f" },
   },
 ];
 

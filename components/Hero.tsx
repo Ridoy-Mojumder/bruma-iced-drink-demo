@@ -75,6 +75,18 @@ export default function Hero({ onOrder }: { onOrder: (productId: string, sourceI
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     reducedRef.current = reduced;
     const d = drinks[index];
+    // Hero background tint follows the drink colour in the glass.
+    const colorVars = {
+      "--hero-bg": d.colors.bg,
+      "--hero-disc": d.colors.disc,
+      "--hero-marquee": d.colors.marquee,
+      "--hero-accent": d.colors.accent,
+    };
+    if (reduced) {
+      gsap.set(heroRef.current, colorVars);
+    } else {
+      gsap.to(heroRef.current, { ...colorVars, duration: 0.9, ease: "power2.inOut", overwrite: "auto" });
+    }
     let cancel1 = () => {};
     let cancel2 = () => {};
     if (title1Ref.current && title2Ref.current) {

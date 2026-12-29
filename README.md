@@ -5,7 +5,7 @@ BRUMA is a fictional concept brand created for this demo — not a real business
 
 ## Features
 
-- **Drink-switch hero** — four iced drinks (latte, chocolate, matcha, lemon tea) with a large photographic glass centre stage. Switch via photo thumbnails, arrow keys, mouse wheel, touch swipe, or 6-second auto-rotate with a progress indicator.
+- **Drink-switch hero** — four iced drinks (latte, chocolate, matcha, lemon tea) with a large photographic glass centre stage. Switch via photo thumbnails, arrow keys, mouse wheel, touch swipe, or 6-second auto-rotate with a progress indicator. The hero background tint follows the drink colour in the glass (caramel brown, deep cocoa, matcha green, amber tea), tweened smoothly with GSAP.
 - **Giant serif marquee** scrolling behind the glass, continuing through drink changes.
 - **Scramble headline** — Cormorant Garamond display type that letter-scrambles and re-forms on every drink change.
 - **Floating ingredients** — realistic photo cut-outs (coffee beans, chocolate pieces, mint leaves, lemon slices) with depth blur, idle float and mouse parallax.
