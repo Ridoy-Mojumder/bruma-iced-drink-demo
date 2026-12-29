@@ -99,10 +99,22 @@ export default function Hero({ onOrder }: { onOrder: (productId: string, sourceI
       }
     }
     if (!reduced) {
-      gsap.fromTo(glassRef.current, { opacity: 0, y: 46, scale: 0.965 }, { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: "power3.out" });
-      if (prevGlassRef.current) {
-        gsap.to(prevGlassRef.current, { opacity: 0, y: -34, scale: 0.98, duration: 0.7, ease: "power2.in", onComplete: () => setPrevIndex(null) });
+      // Sequential glass change, same centre x throughout: the old glass
+      // fades/rises out in place FIRST, only then does the new glass enter.
+      // Never two glasses side by side, never a horizontal shift.
+      const leaving = prevIndex;
+      const hasPrev = leaving !== null && prevGlassRef.current !== null;
+      if (hasPrev) {
+        gsap.to(prevGlassRef.current, {
+          opacity: 0, y: -30, scale: 0.98, duration: 0.34, ease: "power2.in", overwrite: "auto",
+          onComplete: () => setPrevIndex((cur) => (cur === leaving ? null : cur)),
+        });
       }
+      gsap.fromTo(
+        glassRef.current,
+        { opacity: 0, y: 42, scale: 0.97 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.68, delay: hasPrev ? 0.32 : 0, ease: "power3.out", overwrite: "auto" }
+      );
       gsap.fromTo([descRef.current, orderRef.current], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.7, delay: 0.18, stagger: 0.1, ease: "power3.out" });
       gsap.fromTo(".ingredient", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.8, delay: 0.15, stagger: 0.07, ease: "power3.out" });
     } else {
@@ -166,7 +178,8 @@ export default function Hero({ onOrder }: { onOrder: (productId: string, sourceI
       if (reducedRef.current) return;
       const nx = e.clientX / window.innerWidth - 0.5;
       const ny = e.clientY / window.innerHeight - 0.5;
-      gsap.to(glassRef.current, { x: nx * 16, duration: 0.8, ease: "power2.out", overwrite: "auto" });
+      // Glass itself never shifts horizontally — it stays centred on the
+      // disc; only the floating ingredients parallax.
       document.querySelectorAll<HTMLElement>(".ingredient").forEach((el) => {
         const depth = Number(el.dataset.depth || 16);
         gsap.to(el, { x: nx * depth, duration: 0.9, ease: "power2.out", overwrite: "auto" });
@@ -230,12 +243,12 @@ export default function Hero({ onOrder }: { onOrder: (productId: string, sourceI
       {prevIndex !== null && (
         <div ref={prevGlassRef} className="hero-glass" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={drinks[prevIndex].heroImage} alt="" />
+          <img src={drinks[prevIndex].heroImage} alt="" style={{ transform: `translateX(${drinks[prevIndex].glassOffsetX}%)` }} />
         </div>
       )}
       <div ref={glassRef} className="hero-glass">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={drink.heroImage} alt={drink.imageAlt} />
+        <img src={drink.heroImage} alt={drink.imageAlt} style={{ transform: `translateX(${drink.glassOffsetX}%)` }} />
       </div>
 
       <div className="hero-left">
